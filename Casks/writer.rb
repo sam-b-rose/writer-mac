@@ -1,6 +1,6 @@
 cask "writer" do
-  version "0.3.2"
-  sha256 "0525d3313407cf1b7ecb64e8fdb666747a10158663ac7f8fae44d17c70845377"
+  version "0.4.0"
+  sha256 "ea3e01cfab731ac8cca7321736d5f578693d90007b337cb26c597d5b886c81a5"
 
   url "https://github.com/sam-b-rose/writer-mac/releases/download/v#{version}/Writer-#{version}.zip"
   name "Writer"
