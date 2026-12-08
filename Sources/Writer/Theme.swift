@@ -26,6 +26,7 @@ enum Theme {
     static let accent = color(0x1D88D4, 0x5DB4F2)
     static let muted = color(0x8C8C8C, 0x767676)
     static let highlight = color(0xFFE066, 0x7A6A1F, alpha: 0.55)
+    static let dimHighlight = color(0xFFE066, 0x7A6A1F, alpha: 0.2)
     static let codeBackground = color(0xF5F5F5, 0x262626)
     static let styleMark = color(0x0096E6, 0x00D3FE, alpha: 0.75)
 

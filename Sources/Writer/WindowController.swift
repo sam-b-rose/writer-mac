@@ -333,6 +333,7 @@ final class WindowController: NSWindowController, NSWindowDelegate, NSToolbarDel
     var topChrome: NSView? { window?.standardWindowButton(.closeButton)?.superview }
 
     func setChromeHidden(top: Bool, bottom: Bool) {
+        let top = top && window?.styleMask.contains(.fullScreen) != true
         guard top != topHidden || bottom != bottomHidden else { return }
         topHidden = top
         bottomHidden = bottom
@@ -385,6 +386,10 @@ final class WindowController: NSWindowController, NSWindowDelegate, NSToolbarDel
 
     func window(_ window: NSWindow, willUseFullScreenPresentationOptions proposedOptions: NSApplication.PresentationOptions = []) -> NSApplication.PresentationOptions {
         proposedOptions.union(.autoHideToolbar)
+    }
+
+    func windowWillEnterFullScreen(_ notification: Notification) {
+        setChromeHidden(top: false, bottom: bottomHidden)
     }
 
     func windowWillClose(_ notification: Notification) {

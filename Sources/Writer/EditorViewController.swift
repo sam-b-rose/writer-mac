@@ -483,7 +483,7 @@ final class EditorViewController: NSViewController, NSTextStorageDelegate, NSTex
         overlayRange = visibleCharacterRange
         let text = storage.string as NSString
         let full = NSRange(location: 0, length: text.length)
-        let keys: [NSAttributedString.Key] = [.foregroundColor, .strikethroughStyle, .strikethroughColor]
+        let keys: [NSAttributedString.Key] = [.foregroundColor, .backgroundColor, .strikethroughStyle, .strikethroughColor]
         var effective = NSRange()
         for key in keys where full.length > 0 {
             if layout.temporaryAttribute(key, atCharacterIndex: 0, longestEffectiveRange: &effective, in: full) == nil, effective == full { continue }
@@ -519,6 +519,10 @@ final class EditorViewController: NSViewController, NSTextStorageDelegate, NSTex
             where range.length > 0 {
                 layout.addTemporaryAttribute(.foregroundColor, value: Theme.dim, forCharacterRange: range)
                 layout.removeTemporaryAttribute(.strikethroughStyle, forCharacterRange: range)
+                storage.enumerateAttribute(.backgroundColor, in: range) { value, highlighted, _ in
+                    guard (value as? NSColor) == Theme.highlight else { return }
+                    layout.addTemporaryAttributes([.foregroundColor: Theme.muted, .backgroundColor: Theme.dimHighlight], forCharacterRange: highlighted)
+                }
             }
         }
     }
