@@ -10,7 +10,6 @@
 | Focus Mode       | ⌘D   |
 | Typewriter Mode  | ⌥⌘T  |
 | Syntax highlight | ⇧⌘H  |
-| Style Check      | ⇧⌘K  |
-| Paste as AI      | ⇧⌘V  |
+| Style Check      | ⌃⌘K  |
 | Follow a link    | ⌘-click |
 | All shortcuts    | ⌘/   |

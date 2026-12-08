@@ -68,7 +68,6 @@ final class BackgroundView: NSView {
 }
 
 final class EditorViewController: NSViewController, NSTextStorageDelegate, NSTextViewDelegate {
-    static let authorKey = NSAttributedString.Key("WriterAuthor")
     static let managedKeys: [NSAttributedString.Key] = [.strikethroughStyle, .backgroundColor, .underlineStyle, .underlineColor]
 
     let scrollView = FindBarScrollView()
@@ -83,7 +82,6 @@ final class EditorViewController: NSViewController, NSTextStorageDelegate, NSTex
     var onOpenLink: ((String) -> Void)?
 
     private var isLoading = false
-    private var pendingEdit: NSRange?
     private var lastBlockCount = 0
     private var codeRanges: [NSRange] = []
     private var overlaysScheduled = false
@@ -189,12 +187,9 @@ final class EditorViewController: NSViewController, NSTextStorageDelegate, NSTex
         [.font: Theme.font(), .foregroundColor: Theme.text, .paragraphStyle: paragraphStyle()]
     }
 
-    func load(text: String, authors: [AuthorRange]) {
+    func load(text: String) {
         isLoading = true
         textView.string = text
-        for item in authors where NSMaxRange(item.range) <= storage.length {
-            storage.addAttribute(Self.authorKey, value: item.author, range: item.range)
-        }
         isLoading = false
         highlight(edited: nil)
         textView.undoManager?.removeAllActions()
@@ -207,39 +202,12 @@ final class EditorViewController: NSViewController, NSTextStorageDelegate, NSTex
         centerCaret(animated: false)
     }
 
-    var authorRanges: [AuthorRange] {
-        var ranges: [AuthorRange] = []
-        storage.enumerateAttribute(Self.authorKey, in: NSRange(location: 0, length: storage.length)) { value, range, _ in
-            if let author = value as? String { ranges.append(AuthorRange(range: range, author: author)) }
-        }
-        return ranges
-    }
-
-    func authorsChanged() {
-        refreshOverlays()
-        onChange?()
-    }
-
     func textView(_ textView: NSTextView, shouldChangeTypingAttributes oldTypingAttributes: [String: Any] = [:], toAttributes newTypingAttributes: [NSAttributedString.Key: Any] = [:]) -> [NSAttributedString.Key: Any] {
         newTypingAttributes.merging([.paragraphStyle: paragraphStyle()]) { $1 }
     }
 
-    func textView(_ textView: NSTextView, shouldChangeTextIn affectedCharRange: NSRange, replacementString: String?) -> Bool {
-        pendingEdit = replacementString.map { NSRange(location: affectedCharRange.location, length: ($0 as NSString).length) }
-        return true
-    }
-
     func textStorage(_ textStorage: NSTextStorage, didProcessEditing editedMask: NSTextStorageEditActions, range editedRange: NSRange, changeInLength delta: Int) {
         guard editedMask.contains(.editedCharacters), !isLoading else { return }
-        let undoing = textView.undoManager?.isUndoing == true || textView.undoManager?.isRedoing == true
-        if !undoing, let inserted = pendingEdit, inserted.length > 0, NSMaxRange(inserted) <= textStorage.length {
-            if let author = textView.pendingAuthor {
-                textStorage.addAttribute(Self.authorKey, value: author, range: inserted)
-            } else {
-                textStorage.removeAttribute(Self.authorKey, range: inserted)
-            }
-        }
-        pendingEdit = nil
         highlight(edited: editedRange)
     }
 
@@ -539,13 +507,6 @@ final class EditorViewController: NSViewController, NSTextStorageDelegate, NSTex
                     layout.addTemporaryAttributes(
                         [.strikethroughStyle: NSUnderlineStyle.single.rawValue, .strikethroughColor: Theme.styleMark],
                         forCharacterRange: NSRange(location: range.location + match.range.location, length: match.range.length))
-                }
-            }
-        }
-        if settings.showAuthors {
-            storage.enumerateAttribute(Self.authorKey, in: full) { value, range, _ in
-                if let author = value as? String {
-                    layout.addTemporaryAttribute(.foregroundColor, value: Theme.authorColor(author), forCharacterRange: range)
                 }
             }
         }

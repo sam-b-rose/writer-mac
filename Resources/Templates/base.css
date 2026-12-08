@@ -14,7 +14,7 @@
 
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#ffffff, #141414);
+  --bg: light-dark(#ffffff, #1d1d1d);
   --text: light-dark(#1a1a1a, #cccccc);
   --rule: light-dark(#1a1a1a, #cccccc);
   --hairline: light-dark(rgba(26, 26, 26, 0.16), rgba(204, 204, 204, 0.18));

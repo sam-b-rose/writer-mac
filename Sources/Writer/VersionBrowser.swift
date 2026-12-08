@@ -94,7 +94,7 @@ final class VersionBrowser: NSObject, NSTableViewDataSource, NSTableViewDelegate
     func tableViewSelectionDidChange(_ notification: Notification) {
         let row = table.selectedRow
         let text = row <= 0 ? current : (try? String(contentsOf: versions[row - 1].url, encoding: .utf8)) ?? ""
-        textView.string = Annotations.split(text).body
+        textView.string = text
         textView.scroll(.zero)
         restoreButton.isEnabled = row > 0
     }

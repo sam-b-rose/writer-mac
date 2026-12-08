@@ -47,11 +47,6 @@ final class Settings {
         set { write("style", newValue.map(\.rawValue)) }
     }
 
-    var showAuthors: Bool {
-        get { read("showAuthors", true) }
-        set { write("showAuthors", newValue) }
-    }
-
     var font: String {
         get { read("font", "duo") }
         set { write("font", newValue) }
@@ -63,7 +58,10 @@ final class Settings {
     }
 
     var appearance: String {
-        get { read("appearance", "auto") }
+        get {
+            let name = read("appearance", "auto")
+            return ["sepia": "light", "dusk": "dark"][name] ?? name
+        }
         set { write("appearance", newValue) }
     }
 
@@ -73,7 +71,10 @@ final class Settings {
     }
 
     var template: String {
-        get { read("template", "Duo") }
+        get {
+            let name = read("template", "Duo")
+            return (Self.builtInTemplates + Self.customTemplates).contains(name) ? name : "Duo"
+        }
         set { write("template", newValue) }
     }
 
@@ -127,11 +128,6 @@ final class Settings {
         set { store.set(newValue, forKey: "lastDocument") }
     }
 
-    var smartFolders: [[String: String]] {
-        get { read("smartFolders", [[String: String]]()) }
-        set { write("smartFolders", newValue) }
-    }
-
     var lineLength: Int {
         get { read("lineLength", 64) }
         set { write("lineLength", newValue) }
@@ -145,11 +141,6 @@ final class Settings {
     var sortReversed: Bool {
         get { read("sortReversed", false) }
         set { write("sortReversed", newValue) }
-    }
-
-    var showSmartFolders: Bool {
-        get { read("showSmartFolders", true) }
-        set { write("showSmartFolders", newValue) }
     }
 
     var showHashtags: Bool {
@@ -249,7 +240,7 @@ final class Settings {
     static var templatesDirectory: URL { supportDirectory.appendingPathComponent("Templates") }
     static var customPatternsURL: URL { supportDirectory.appendingPathComponent("Style Check Patterns.txt") }
 
-    static let builtInTemplates = ["Duo", "Mono", "Quattro", "Sans", "Serif", "GitHub"]
+    static let builtInTemplates = ["Duo", "Serif", "GitHub"]
 
     static var customTemplates: [String] {
         ((try? FileManager.default.contentsOfDirectory(at: templatesDirectory, includingPropertiesForKeys: nil)) ?? [])

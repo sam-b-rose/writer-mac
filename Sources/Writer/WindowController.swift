@@ -100,14 +100,13 @@ final class WindowController: NSWindowController, NSWindowDelegate, NSToolbarDel
 
     func open(_ url: URL) {
         saveIfNeeded()
-        guard let raw = try? String(contentsOf: url, encoding: .utf8) else {
+        guard let text = try? String(contentsOf: url, encoding: .utf8) else {
             NSSound.beep()
             return
         }
-        let (body, authors) = Annotations.split(raw)
         documentURL = url
         editor.documentURL = url
-        editor.load(text: body, authors: authors)
+        editor.load(text: text)
         lastModified = modificationDate(url)
         versionedAt = nil
         dirty = false
@@ -171,8 +170,7 @@ final class WindowController: NSWindowController, NSWindowDelegate, NSToolbarDel
         saveTimer?.invalidate()
         guard dirty, let url = documentURL else { return }
         if versionedAt.map({ Date().timeIntervalSince($0) > 600 }) ?? true { saveVersion(of: url) }
-        let file = Annotations.join(body: editor.storage.string, ranges: editor.authorRanges)
-        guard (try? file.write(to: url, atomically: true, encoding: .utf8)) != nil else { return }
+        guard (try? editor.storage.string.write(to: url, atomically: true, encoding: .utf8)) != nil else { return }
         lastModified = modificationDate(url)
         dirty = false
         window?.isDocumentEdited = false
@@ -267,7 +265,7 @@ final class WindowController: NSWindowController, NSWindowDelegate, NSToolbarDel
         if Self.imageExtensions.contains(kind) { return .image(source: PreviewViewController.fileHref(url)) }
         let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
         guard size < 1_000_000, let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
-        if LibraryIndex.textExtensions.contains(kind) { return .markdown(Annotations.split(text).body) }
+        if LibraryIndex.textExtensions.contains(kind) { return .markdown(text) }
         if kind == "csv" || kind == "tsv" { return .csv(text) }
         return .code(text.trimmingCharacters(in: .newlines), language: kind)
     }
@@ -300,7 +298,7 @@ final class WindowController: NSWindowController, NSWindowDelegate, NSToolbarDel
             applyLayout(animated: true)
             refreshPreview(force: true)
         case "template", "hardBreaks", "smartPunctuation": refreshPreview()
-        case "sort", "sortReversed", "smartFolders", "showSmartFolders", "showHashtags", "libraryPath", "libraryFolders": library.reload()
+        case "sort", "sortReversed", "showHashtags", "libraryPath", "libraryFolders": library.reload()
         default: break
         }
     }
@@ -483,29 +481,6 @@ final class WindowController: NSWindowController, NSWindowDelegate, NSToolbarDel
         }
         quickSearch = controller
         controller.present(on: window)
-    }
-
-    @objc func newSmartFolder(_ sender: Any?) {
-        let alert = NSAlert()
-        alert.messageText = "New Smart Folder"
-        alert.informativeText = "Documents that contain every word are listed. Use #tag to match a hashtag."
-        alert.addButton(withTitle: "Create")
-        alert.addButton(withTitle: "Cancel")
-        let name = NSTextField(frame: NSRect(x: 0, y: 32, width: 280, height: 24))
-        name.placeholderString = "Name"
-        let query = NSTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
-        query.placeholderString = "Search terms"
-        query.stringValue = library.searchField.stringValue
-        let stack = NSView(frame: NSRect(x: 0, y: 0, width: 280, height: 56))
-        stack.addSubview(name)
-        stack.addSubview(query)
-        alert.accessoryView = stack
-        alert.window.initialFirstResponder = name
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
-        let title = name.stringValue.trimmingCharacters(in: .whitespaces)
-        let terms = query.stringValue.trimmingCharacters(in: .whitespaces)
-        guard !title.isEmpty, !terms.isEmpty else { return }
-        Settings.shared.smartFolders = Settings.shared.smartFolders.filter { $0["name"] != title } + [["name": title, "query": terms]]
     }
 
     override func newWindowForTab(_ sender: Any?) {

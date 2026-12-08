@@ -61,14 +61,10 @@ enum Snapshot {
         after(1.6) {
             shot("02-focus")
             settings.focus = false
-            caret("Authorship is saved")
-            textView.pendingAuthor = Author.ai
-            textView.insertText("This sentence was pasted from a language model. ", replacementRange: textView.selectedRange())
-            textView.pendingAuthor = nil
-            textView.insertText("And this one was typed. ", replacementRange: textView.selectedRange())
+            caret("Style Check marks")
         }
         after(2.4) {
-            shot("03-syntax-style-authors")
+            shot("03-syntax-style")
             settings.syntax = []
             settings.style = []
             caret("| Preview", offset: 3)
@@ -124,8 +120,6 @@ enum Snapshot {
             try? controller.standaloneHTML().write(to: html, atomically: true, encoding: .utf8)
             try? controller.wordData()?.write(to: word)
             controller.saveDocument(nil)
-            let saved = (try? String(contentsOf: controller.documentURL!, encoding: .utf8)) ?? ""
-            print("ANNOTATIONS", saved.contains("\n---\nAnnotations: "), Annotations.split(saved).ranges)
             controller.printPreview(savingTo: pdf) {
                 after(1.0) {
                     for url in [html, word, pdf] {

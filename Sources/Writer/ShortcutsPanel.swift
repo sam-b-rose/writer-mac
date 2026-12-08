@@ -21,7 +21,6 @@ final class ShortcutsPanel: NSWindowController {
     static let inset = NSEdgeInsets(top: 52, left: 36, bottom: 36, right: 36)
     static let skippedMenus: Set<String> = ["Window", "Help"]
     static let skippedTitles: Set<String> = ["Undo", "Redo", "Cut", "Copy", "Paste", "Select All", "Emoji & Symbols", "Show Completions"]
-    static let prefixedParents: Set<String> = ["Paste As", "Mark As"]
     static let editorRows: [(String, String)] = [
         ("Follow Link or Wikilink", "⌘ Click"),
         ("Next Table Cell", "⇥"),
@@ -71,17 +70,11 @@ final class ShortcutsPanel: NSWindowController {
         return out + (names[item.keyEquivalent] ?? item.keyEquivalent.uppercased())
     }
 
-    static func label(_ item: NSMenuItem, parent: String?) -> String {
-        let title = item.title.replacingOccurrences(of: "…", with: "")
-        guard let parent, prefixedParents.contains(parent) else { return title }
-        return "\(parent) \(title)"
-    }
-
-    static func rows(in menu: NSMenu, parent: String? = nil) -> [(title: String, keys: String)] {
+    static func rows(in menu: NSMenu) -> [(title: String, keys: String)] {
         menu.items.flatMap { item -> [(title: String, keys: String)] in
-            if let submenu = item.submenu { return rows(in: submenu, parent: item.title) }
+            if let submenu = item.submenu { return rows(in: submenu) }
             guard !item.keyEquivalent.isEmpty, !item.isHidden, !item.isAlternate, !skippedTitles.contains(item.title) else { return [] }
-            return [(label(item, parent: parent), keys(for: item))]
+            return [(item.title.replacingOccurrences(of: "…", with: ""), keys(for: item))]
         }
     }
 

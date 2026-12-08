@@ -9,14 +9,6 @@ func check(_ condition: Bool, _ label: String) {
     }
 }
 
-let body = "Hello **world**.\nSecond line."
-let ranges = [AuthorRange(range: NSRange(location: 0, length: 5), author: Author.ai), AuthorRange(range: NSRange(location: 6, length: 4), author: Author.named("Sam"))]
-let file = Annotations.join(body: body, ranges: ranges)
-let parsed = Annotations.split(file)
-check(parsed.body == body, "annotation body roundtrip")
-check(parsed.ranges.count == 2 && parsed.ranges.contains(ranges[0]) && parsed.ranges.contains(ranges[1]), "annotation ranges roundtrip")
-check(Annotations.split(file.replacingOccurrences(of: "Hello", with: "Hallo")).ranges.isEmpty, "annotation hash mismatch drops ranges")
-check(Annotations.split("plain").body == "plain", "no annotations")
 
 check(Stats.count(.words, in: "# Title\n\nOne two-three four.") == 4, "word count \(Stats.count(.words, in: "# Title\n\nOne two-three four."))")
 check(Stats.count(.sentences, in: "One. Two! Three?") == 3, "sentences")

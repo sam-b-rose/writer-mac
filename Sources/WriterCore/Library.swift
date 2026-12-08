@@ -67,7 +67,7 @@ public final class LibraryIndex {
     public func content(of node: LibraryNode) -> String {
         if let cached = contents[node.url.path], cached.0 == node.modified { return cached.1 }
         let size = (try? node.url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-        let text = size < 2_000_000 ? Annotations.split((try? String(contentsOf: node.url, encoding: .utf8)) ?? "").body : ""
+        let text = size < 2_000_000 ? (try? String(contentsOf: node.url, encoding: .utf8)) ?? "" : ""
         contents[node.url.path] = (node.modified, text)
         return text
     }

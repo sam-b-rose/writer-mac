@@ -37,23 +37,15 @@ The first launch creates `~/Documents/Writer` with a welcome document. Pick anot
 
 ### Focus Mode (⌘D)
 
-Everything except the sentence you're writing fades out. Widen the scope to a paragraph in *View ▸ Focus*. **Typewriter Mode** (⌥⌘T) pins the active line to the middle of the window. **One Sentence Per Line** adds a new line after every sentence without starting a new paragraph. This setting was inspired by Derek Sivers' advice of writing [one sentence per line](https://sive.rs/1s): it helps you judge each sentence on its own and vary sentence length.
-
-<p align="center"><img src="docs/focus.png" alt="Focus Mode dimming everything but the current sentence" width="760"></p>
+Everything except the sentence you're writing fades out. Widen the scope to a paragraph in *Writing ▸ Focus*. **Typewriter Mode** (⌥⌘T) pins the active line to the middle of the window. **One Sentence Per Line** adds a new line after every sentence without starting a new paragraph. This setting was inspired by Derek Sivers' advice of writing [one sentence per line](https://sive.rs/1s): it helps you judge each sentence on its own and vary sentence length.
 
 ### Syntax highlighting
 
-Enable **syntax highlighting** to see various parts of speech. Spot a long run of adverbs or a pile of nouns. Use **style check** to strikes through fillers, clichés and redundancies. Notice in the screenshot how it caught "actually", "basically" and "added bonus".
-
-Paste with ⇧⌘V to mark the text as **AI-written**. Characters you type into it become yours. You can add multiple authors to denote which text came from whom (or AI).
-
-<p align="center"><img src="docs/syntax.png" alt="Parts of speech, Style Check strikethroughs and authorship colors" width="760"></p>
+Enable **syntax highlighting** to see various parts of speech. Spot a long run of adverbs or a pile of nouns. Use **style check** to strike through fillers, clichés and redundancies.
 
 ### Preview (⌘R)
 
-The Preview renders KaTeX math, footnotes, callouts, tables, task lists and content blocks. Add your own styles by creating a `.css` file in the templates folder.
-
-<p align="center"><img src="docs/preview.png" alt="Rendered preview with a table of contents" width="420"></p>
+The Preview renders KaTeX math, footnotes, callouts, tables, task lists and content blocks. Choose the Duo, Serif or GitHub template, or add your own `.css` file to the templates folder.
 
 ### And the rest
 
@@ -62,13 +54,12 @@ The Preview renders KaTeX math, footnotes, callouts, tables, task lists and cont
 - Tabbable Tables with sort and align
 - `/file.md` embeds Markdown, images, CSV and code
 - Export to HTML, PDF and Word
-- Supports light, sepia, dark, and dusk appearances
+- Supports light and dark appearances
 
 ## Customizing
 
 - Preview templates: add a `.css` file into `~/Library/Application Support/Writer/Templates` (accessible via View ▸ Template in the menu).
-- Style Check: View ▸ Style Check ▸ Edit Custom Patterns, then add one phrase per line.
-- Authorship lives in a footer block at the end of each file (`Annotations:` with a SHA-256 of the text).
+- Style Check: Writing ▸ Style Check ▸ Edit Custom Patterns, then add one phrase per line.
 
 ## Notes
 

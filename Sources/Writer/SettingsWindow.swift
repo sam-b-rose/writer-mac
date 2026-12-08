@@ -128,7 +128,7 @@ extension SettingsPane {
     static func general() -> SettingsPane {
         let pane = SettingsPane("General", symbol: "gearshape")
         let s = settings
-        pane.row("Appearance:", pane.popup([("Match System", "auto"), ("Light", "light"), ("Sepia", "sepia"), ("Dark", "dark"), ("Dusk", "dusk")], { s.appearance }, { s.appearance = $0 }))
+        pane.row("Appearance:", pane.popup([("Match System", "auto"), ("Light", "light"), ("Dark", "dark")], { s.appearance }, { s.appearance = $0 }))
         pane.row(
             "Preview template:",
             pane.popup({ (Settings.builtInTemplates + Settings.customTemplates).map { ($0, $0) } }, { s.template }, { s.template = $0 }),
@@ -172,10 +172,6 @@ extension SettingsPane {
                 if on { s.style.insert(category) } else { s.style.remove(category) }
             })
         } + [pane.button("Edit Custom Patterns…") { delegate?.editCustomPatterns(nil) }])
-        pane.row(
-            "Authors:",
-            pane.checkbox("Show authors", { s.showAuthors }, { s.showAuthors = $0 }),
-            pane.note("Text from AI, references, and other authors is colored."))
         return pane
     }
 
@@ -210,7 +206,6 @@ extension SettingsPane {
         }, { s.sortReversed }, { s.sortReversed = $0 }))
         pane.row(
             "Show:",
-            pane.checkbox("Smart Folders", { s.showSmartFolders }, { s.showSmartFolders = $0 }),
             pane.checkbox("Hashtags", { s.showHashtags }, { s.showHashtags = $0 }))
         pane.row(
             "Default extension:",

@@ -53,7 +53,6 @@ enum MainMenu {
             item("New Window", #selector(AppDelegate.newWindow(_:)), "n", shift),
             item("New Tab", #selector(NSResponder.newWindowForTab(_:)), "t"),
             item("New Folder…", #selector(WindowController.newFolder(_:)), "n", option),
-            item("New Smart Folder…", #selector(WindowController.newSmartFolder(_:))),
             separator,
             item("Open…", #selector(AppDelegate.openDocument(_:)), "o"),
             item("Quick Search", #selector(WindowController.showQuickSearch(_:)), "o", shift),
@@ -72,14 +71,11 @@ enum MainMenu {
                 item("HTML…", #selector(WindowController.exportHTML(_:))),
                 item("PDF…", #selector(WindowController.exportPDF(_:))),
                 item("Microsoft Word…", #selector(WindowController.exportWord(_:))),
-                item("Markdown…", #selector(WindowController.exportMarkdown(_:))),
                 separator,
-                item("Copy HTML", #selector(WindowController.copyHTML(_:)), "c", option),
                 item("Copy Formatted", #selector(WindowController.copyFormatted(_:)), "c", shift),
             ]),
             separator,
             item("Print…", #selector(WindowController.printDocument(_:)), "p"),
-            item("Print Plain Text…", #selector(WindowController.printPlainText(_:)), "p", option),
         ]))
 
         main.addItem(submenu("Edit", [
@@ -89,11 +85,6 @@ enum MainMenu {
             item("Cut", #selector(NSText.cut(_:)), "x"),
             item("Copy", #selector(NSText.copy(_:)), "c"),
             item("Paste", #selector(NSText.paste(_:)), "v"),
-            submenu("Paste As", [
-                item("AI", #selector(EditorTextView.pasteAs(_:)), "v", shift, value: Author.ai),
-                item("Reference", #selector(EditorTextView.pasteAs(_:)), "v", option, value: Author.reference),
-                item("Other Author…", #selector(EditorTextView.pasteAsOtherAuthor(_:))),
-            ]),
             item("Select All", #selector(NSText.selectAll(_:)), "a"),
             separator,
             submenu("Find", [
@@ -110,23 +101,6 @@ enum MainMenu {
                 item("Check Spelling While Typing", named("toggleContinuousSpellChecking:")),
                 item("Check Grammar With Spelling", named("toggleGrammarChecking:")),
                 item("Correct Spelling Automatically", named("toggleAutomaticSpellingCorrection:")),
-            ]),
-            submenu("Substitutions", [
-                item("Show Substitutions", named("orderFrontSubstitutionsPanel:")),
-                separator,
-                item("Smart Copy/Paste", named("toggleSmartInsertDelete:")),
-                item("Smart Quotes", named("toggleAutomaticQuoteSubstitution:")),
-                item("Smart Dashes", named("toggleAutomaticDashSubstitution:")),
-                item("Text Replacement", named("toggleAutomaticTextReplacement:")),
-            ]),
-            submenu("Transformations", [
-                item("Make Upper Case", named("uppercaseWord:")),
-                item("Make Lower Case", named("lowercaseWord:")),
-                item("Capitalize", named("capitalizeWord:")),
-            ]),
-            submenu("Speech", [
-                item("Start Speaking", named("startSpeaking:")),
-                item("Stop Speaking", named("stopSpeaking:")),
             ]),
             item("Show Completions", named("complete:"), "\u{1b}", [.option]),
         ]))
@@ -170,15 +144,12 @@ enum MainMenu {
             item("Wikilink", #selector(EditorTextView.addWikilink(_:)), "k", shift),
             item("Image", #selector(EditorTextView.addImage(_:)), "k", option),
             item("Footnote", #selector(EditorTextView.addFootnote(_:)), "n", control),
-            item("Hashtag", #selector(EditorTextView.addHashtag(_:))),
-            item("Date", #selector(EditorTextView.addDate(_:)), "d", shift),
             separator,
             item("Table", #selector(EditorTextView.addTable(_:)), "t", control),
             submenu("Math", [
                 item("Inline Math", #selector(EditorTextView.toggleInlineMath(_:)), "m", control),
                 item("Display Math", #selector(EditorTextView.addDisplayMath(_:))),
             ]),
-            item("Horizontal Rule", #selector(EditorTextView.addHorizontalRule(_:))),
             item("Page Break", #selector(EditorTextView.addPageBreak(_:)), "\r", shift),
             separator,
             item("Table of Contents", #selector(EditorTextView.addTableOfContents(_:))),
@@ -204,14 +175,7 @@ enum MainMenu {
             submenu("Style Check", [item("Enable Style Check", #selector(AppDelegate.toggleAllStyle(_:)), "k", control), separator]
                 + StyleCategory.allCases.map { item($0.title, #selector(AppDelegate.toggleStyle(_:)), value: $0.rawValue) }
                 + [separator, item("Edit Custom Patterns…", #selector(AppDelegate.editCustomPatterns(_:)))]),
-            item("Show Authors", #selector(AppDelegate.toggleAuthors(_:))),
             separator,
-            submenu("Mark As", [
-                item("Human", #selector(EditorTextView.markAs(_:))),
-                item("AI", #selector(EditorTextView.markAs(_:)), value: Author.ai),
-                item("Reference", #selector(EditorTextView.markAs(_:)), value: Author.reference),
-                item("Other Author…", #selector(EditorTextView.markAsOtherAuthor(_:))),
-            ]),
             submenu("Stats", StatKind.allCases.map { item($0.title, #selector(AppDelegate.setStat(_:)), value: $0.rawValue) }),
         ]))
 
@@ -235,7 +199,7 @@ enum MainMenu {
                 item("Make Text Smaller", #selector(AppDelegate.changeSize(_:)), "-", tag: -1),
                 item("Make Text Normal Size", #selector(AppDelegate.changeSize(_:)), "0", tag: 0),
             ]),
-            submenu("Appearance", [("Match System", "auto"), ("Light", "light"), ("Sepia", "sepia"), ("Dark", "dark"), ("Dusk", "dusk")].map {
+            submenu("Appearance", [("Match System", "auto"), ("Light", "light"), ("Dark", "dark")].map {
                 item($0.0, #selector(AppDelegate.chooseAppearance(_:)), value: $0.1)
             }),
             separator,

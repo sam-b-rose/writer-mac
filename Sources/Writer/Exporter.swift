@@ -122,17 +122,6 @@ extension WindowController {
         }
     }
 
-    @objc func exportMarkdown(_ sender: Any?) {
-        chooseDestination("md") { [weak self] url in
-            try? self?.editor.storage.string.write(to: url, atomically: true, encoding: .utf8)
-        }
-    }
-
-    @objc func copyHTML(_ sender: Any?) {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(renderHTML(), forType: .string)
-    }
-
     @objc func copyFormatted(_ sender: Any?) {
         guard let document = attributedDocument() else { return }
         NSPasteboard.general.clearContents()
@@ -140,13 +129,4 @@ extension WindowController {
     }
 
     @objc func printDocument(_ sender: Any?) { printPreview(savingTo: nil) }
-
-    @objc func printPlainText(_ sender: Any?) {
-        guard let window else { return }
-        let page = NSTextView(frame: NSRect(x: 0, y: 0, width: 468, height: 648))
-        page.textStorage?.setAttributedString(NSAttributedString(
-            string: editor.storage.string,
-            attributes: [.font: Theme.font(family: "mono").withSize(11), .foregroundColor: NSColor.black]))
-        NSPrintOperation(view: page).runModal(for: window, delegate: nil, didRun: nil, contextInfo: nil)
-    }
 }

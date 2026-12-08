@@ -3,7 +3,6 @@ import WriterCore
 
 final class EditorTextView: NSTextView {
     weak var editor: EditorViewController?
-    var pendingAuthor: String?
 
     static func regex(_ pattern: String) -> NSRegularExpression {
         try! NSRegularExpression(pattern: pattern, options: [.anchorsMatchLines])
@@ -120,15 +119,7 @@ final class EditorTextView: NSTextView {
     @objc func addTable(_ sender: Any?) { insertBlock(MarkdownTable(rows: 3, columns: 3).render(), cursorOffset: 2) }
     @objc func addTableOfContents(_ sender: Any?) { insertBlock("{{TOC}}") }
     @objc func addPageBreak(_ sender: Any?) { insertBlock("+++") }
-    @objc func addHorizontalRule(_ sender: Any?) { insertBlock("---") }
     @objc func addDisplayMath(_ sender: Any?) { insertBlock("$$\n\n$$", cursorOffset: 3) }
-    @objc func addHashtag(_ sender: Any?) { insertText("#", replacementRange: selectedRange()) }
-
-    @objc func addDate(_ sender: Any?) {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .long
-        insertText(formatter.string(from: Date()), replacementRange: selectedRange())
-    }
 
     @objc func addFootnote(_ sender: Any?) {
         let text = content
@@ -289,59 +280,9 @@ final class EditorTextView: NSTextView {
         replaceTable(location, with: table, row: row, column: column)
     }
 
-    @objc func pasteAs(_ sender: NSMenuItem) {
-        guard let author = sender.representedObject as? String else { return }
-        pendingAuthor = author
-        pasteAsPlainText(nil)
-        pendingAuthor = nil
-    }
-
-    func promptForAuthor() -> String? {
-        let alert = NSAlert()
-        alert.messageText = "Author Name"
-        alert.addButton(withTitle: "OK")
-        alert.addButton(withTitle: "Cancel")
-        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
-        alert.accessoryView = field
-        alert.window.initialFirstResponder = field
-        guard alert.runModal() == .alertFirstButtonReturn else { return nil }
-        let name = field.stringValue.trimmingCharacters(in: .whitespaces)
-        return name.isEmpty ? nil : Author.named(name)
-    }
-
-    @objc func pasteAsOtherAuthor(_ sender: Any?) {
-        guard let author = promptForAuthor() else { return }
-        pendingAuthor = author
-        pasteAsPlainText(nil)
-        pendingAuthor = nil
-    }
-
-    func mark(_ author: String?) {
-        let range = selectedRange()
-        guard range.length > 0, let storage = textStorage else { return }
-        if let author {
-            storage.addAttribute(EditorViewController.authorKey, value: author, range: range)
-        } else {
-            storage.removeAttribute(EditorViewController.authorKey, range: range)
-        }
-        editor?.authorsChanged()
-    }
-
-    @objc func markAs(_ sender: NSMenuItem) { mark(sender.representedObject as? String) }
-
-    @objc func markAsOtherAuthor(_ sender: Any?) {
-        if let author = promptForAuthor() { mark(author) }
-    }
-
     override func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        switch menuItem.action {
-        case #selector(tableAction(_:)):
-            return MarkdownTable.locate(in: content, at: selectedRange().location) != nil
-        case #selector(markAs(_:)), #selector(markAsOtherAuthor(_:)):
-            return selectedRange().length > 0
-        default:
-            return super.validateMenuItem(menuItem)
-        }
+        guard menuItem.action == #selector(tableAction(_:)) else { return super.validateMenuItem(menuItem) }
+        return MarkdownTable.locate(in: content, at: selectedRange().location) != nil
     }
 
     func linkTarget(at index: Int) -> String? {
@@ -425,10 +366,6 @@ final class EditorTextView: NSTextView {
     override func toggleContinuousSpellChecking(_ sender: Any?) { Settings.shared.checkSpelling.toggle() }
     override func toggleGrammarChecking(_ sender: Any?) { Settings.shared.checkGrammar.toggle() }
     override func toggleAutomaticSpellingCorrection(_ sender: Any?) { Settings.shared.correctSpelling.toggle() }
-    override func toggleAutomaticQuoteSubstitution(_ sender: Any?) { Settings.shared.smartQuotes.toggle() }
-    override func toggleAutomaticDashSubstitution(_ sender: Any?) { Settings.shared.smartDashes.toggle() }
-    override func toggleAutomaticTextReplacement(_ sender: Any?) { Settings.shared.textReplacement.toggle() }
-    override func toggleSmartInsertDelete(_ sender: Any?) { Settings.shared.smartCopyPaste.toggle() }
 
     override func scrollRangeToVisible(_ range: NSRange) {
         if Settings.shared.typewriter {

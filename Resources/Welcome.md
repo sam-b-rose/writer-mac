@@ -1,12 +1,12 @@
 # Welcome
 
-This is a plain text editor. You can't pick a font, drag a margin or configure a toolbar, because none of those exist. You write and the editor stays out of the way. #welcome
+This is a plain text editor. There are no margins to drag or toolbars to configure. You write and the editor stays out of the way. #welcome
 
 {{TOC}}
 
 ## Focus
 
-Press **⌘D** to switch on Focus Mode. Everything except the sentence you are writing fades into the background. Change the scope to a whole paragraph in *View ▸ Focus*.
+Press **⌘D** to switch on Focus Mode. Everything except the sentence you are writing fades into the background. Change the scope to a whole paragraph in *Writing ▸ Focus*.
 
 Typewriter Mode (**⌥⌘T**) keeps the line you are typing in the middle of the window.
 
@@ -14,13 +14,9 @@ One Sentence Per Line (*Writing* menu) starts a new line after each sentence you
 
 ## Syntax and Style Check
 
-Turn on parts of speech in *View ▸ Syntax*. The beautiful old house quietly stood on the hill, and its windows glowed warmly.
+Turn on parts of speech in *Writing ▸ Syntax*. The beautiful old house quietly stood on the hill, and its windows glowed warmly.
 
 Style Check marks fillers, clichés and redundancies. It is actually very useful, and at the end of the day it will basically make your writing really much better. Our future plans include an added bonus.
-
-## Authors
-
-Paste with **⇧⌘V** and Writer marks the text as written by AI and colors it. Characters you type into it become yours. Authorship is saved at the end of the file, so it travels with the document.
 
 ## Markdown
 
@@ -53,4 +49,4 @@ A line that starts with a slash embeds another file in the preview: Markdown, im
 
 /Shortcuts.md
 
-[^1]: Add one with **⌃⌘F**.
+[^1]: Add one with **⌃⌘N**.

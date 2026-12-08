@@ -2,7 +2,7 @@ import AppKit
 import WriterCore
 
 final class SidebarItem: NSObject {
-    enum Kind: String { case section, folder, file, smartFolder, tag, heading }
+    enum Kind: String { case section, folder, file, tag, heading }
 
     let kind: Kind
     let title: String
@@ -31,7 +31,6 @@ final class SidebarItem: NSObject {
         case .section: return nil
         case .folder: return "folder"
         case .file: return "doc.text"
-        case .smartFolder: return "gearshape"
         case .tag: return "number"
         case .heading: return nil
         }
@@ -186,11 +185,6 @@ final class LibraryViewController: NSViewController, NSOutlineViewDataSource, NS
             sections = root.children.enumerated().map { offset, location in
                 SidebarItem(.section, offset == 0 ? "Library" : location.title, url: location.url, children: location.children.map(item(for:)))
             }
-            let smart = !settings.showSmartFolders ? [] : settings.smartFolders.compactMap { folder -> SidebarItem? in
-                guard let name = folder["name"], let query = folder["query"] else { return nil }
-                return SidebarItem(.smartFolder, name, children: fileItems(index.search(query, in: root)))
-            }
-            if !smart.isEmpty { sections.append(SidebarItem(.section, "Smart Folders", children: smart)) }
             let tags = !settings.showHashtags ? [] : index.hashtags(in: root).sorted { $0.key < $1.key }.map { tag, nodes in
                 SidebarItem(.tag, tag, children: fileItems(nodes.sorted { $0.title < $1.title }))
             }
@@ -332,10 +326,6 @@ final class LibraryViewController: NSViewController, NSOutlineViewDataSource, NS
         }
         let item = clickedItem
         if item?.kind == .heading { return }
-        if item?.kind == .smartFolder {
-            add("Delete Smart Folder", #selector(deleteSmartFolder))
-            return
-        }
         add("New Document", #selector(contextNewFile))
         add("New Folder", #selector(contextNewFolder))
         guard let url = item?.url else { return }
@@ -381,11 +371,6 @@ final class LibraryViewController: NSViewController, NSOutlineViewDataSource, NS
 
     @objc func contextTrash() {
         if let url = clickedItem?.url { trash(url) }
-    }
-
-    @objc func deleteSmartFolder() {
-        guard let name = clickedItem?.title else { return }
-        Settings.shared.smartFolders.removeAll { $0["name"] == name }
     }
 
     func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
