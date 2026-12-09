@@ -114,13 +114,18 @@ final class Settings {
     }
 
     var libraryPath: String {
-        get { read("libraryPath", FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Writer").path) }
+        get { read("libraryPath", FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("BearWriter").path) }
         set { write("libraryPath", newValue) }
     }
 
     var libraryFolders: [String] {
         get { read("libraryFolders", [String]()) }
         set { write("libraryFolders", newValue) }
+    }
+
+    var blogs: [String] {
+        get { read("blogs", [String]()) }
+        set { write("blogs", newValue) }
     }
 
     var lastDocument: String? {
@@ -138,10 +143,12 @@ final class Settings {
         set { write("syncPreviewScroll", newValue) }
     }
 
-    var sortReversed: Bool {
-        get { read("sortReversed", false) }
-        set { write("sortReversed", newValue) }
+    var sortAscending: Bool {
+        get { read("sortAscending", false) }
+        set { write("sortAscending", newValue) }
     }
+
+    var sortReversed: Bool { sort == .name ? !sortAscending : sortAscending }
 
     var showHashtags: Bool {
         get { read("showHashtags", true) }
@@ -232,7 +239,7 @@ final class Settings {
     var libraryURL: URL { URL(fileURLWithPath: libraryPath, isDirectory: true) }
 
     static var supportDirectory: URL {
-        let url = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Writer")
+        let url = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("BearWriter")
         try? FileManager.default.createDirectory(at: url.appendingPathComponent("Templates"), withIntermediateDirectories: true)
         return url
     }

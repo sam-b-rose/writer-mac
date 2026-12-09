@@ -1,4 +1,4 @@
-# Writer for macOS
+# BearWriter
 
 Native AppKit Markdown editor. Swift package, macOS 14+, built with the Xcode Command Line Tools.
 
@@ -8,14 +8,14 @@ Native AppKit Markdown editor. Swift package, macOS 14+, built with the Xcode Co
 - `Sources/Writer`: the AppKit app. Editor (TextKit 1), library sidebar, WebKit preview, menus, export.
 - `Sources/corecheck`: assertions for the core.
 - `Resources`: fonts, KaTeX, preview templates, `Welcome.md`, `Shortcuts.md`.
-- `Scripts`: release and icon tooling. `Casks/writer.rb` is the Homebrew cask (this repo is its own tap).
+- `Scripts`: icon tooling. Bear Blog sync lives in `Sources/WriterCore/Bear*.swift` and `Sources/Writer/Blog.swift`.
 
 ## Commands
 
 ```sh
 ./build.sh
 swift build --build-system native --product corecheck && .build/debug/corecheck
-build/Writer.app/Contents/MacOS/Writer --snapshot <dir> --library <dir>
+build/BearWriter.app/Contents/MacOS/BearWriter --snapshot <dir> --library <dir>
 ```
 
 ## Snapshot self-test
@@ -26,7 +26,3 @@ build/Writer.app/Contents/MacOS/Writer --snapshot <dir> --library <dir>
 - `--library` must not exist beforehand. The app only copies `Welcome.md` and `Shortcuts.md` into a library folder it creates itself. With an existing folder every check runs against an empty Untitled document.
 - Healthy output includes `TYPEWRITER caret ... of ...`, `FOOTNOTE true` and `KATEX 2`.
 - Timers within about 0.5s of each other can fire out of order, and the 3.4s step opens the preview and re-wraps the editor, so space out temporary probes.
-
-## Releasing
-
-See `docs/RELEASING.md`.

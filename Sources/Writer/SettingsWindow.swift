@@ -202,8 +202,8 @@ extension SettingsPane {
         let s = settings
         pane.row("Sort by:", pane.popup(LibrarySort.allCases.map { ($0.title, $0) }, { s.sort }, { s.sort = $0 }))
         pane.row("Order:", pane.popup({
-            s.sort == .name ? [("A to Z", false), ("Z to A", true)] : [("Newest on Top", false), ("Oldest on Top", true)]
-        }, { s.sortReversed }, { s.sortReversed = $0 }))
+            s.sort == .name ? [("A to Z", true), ("Z to A", false)] : [("Newest on Top", false), ("Oldest on Top", true)]
+        }, { s.sortAscending }, { s.sortAscending = $0 }))
         pane.row(
             "Show:",
             pane.checkbox("Hashtags", { s.showHashtags }, { s.showHashtags = $0 }))

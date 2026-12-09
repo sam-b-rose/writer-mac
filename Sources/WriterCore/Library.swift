@@ -3,7 +3,7 @@ import Foundation
 public enum LibrarySort: String, CaseIterable {
     case name, modified
 
-    public var title: String { self == .name ? "Name" : "Date Modified" }
+    public var title: String { self == .name ? "Name" : "Date" }
 }
 
 public final class LibraryNode: NSObject {
@@ -11,6 +11,7 @@ public final class LibraryNode: NSObject {
     public let isFolder: Bool
     public let modified: Date
     public var children: [LibraryNode] = []
+    var date = Date.distantPast
 
     init(url: URL, isFolder: Bool, modified: Date) {
         self.url = url
@@ -37,15 +38,19 @@ public final class LibraryIndex {
             let isFolder = values?.isDirectory ?? false
             guard isFolder || Self.textExtensions.contains(url.pathExtension.lowercased()) else { return nil }
             let item = LibraryNode(url: url, isFolder: isFolder, modified: values?.contentModificationDate ?? .distantPast)
+            if !isFolder, sort == .modified {
+                item.date = BearPost(text: content(of: item)).fields["published_date"].flatMap(BearDate.parse) ?? item.modified
+            }
             if isFolder {
                 let entries = (try? manager.contentsOfDirectory(
                     at: url, includingPropertiesForKeys: [.isDirectoryKey, .contentModificationDateKey], options: [.skipsHiddenFiles])) ?? []
                 item.children = entries.compactMap(node).sorted { first, second in
                     if first.isFolder != second.isFolder { return first.isFolder }
-                    let (a, b) = reversed ? (second, first) : (first, second)
+                    let (a, b) = reversed && !first.isFolder ? (second, first) : (first, second)
+                    if a.isFolder { return a.title.localizedStandardCompare(b.title) == .orderedAscending }
                     switch sort {
                     case .name: return a.title.localizedStandardCompare(b.title) == .orderedAscending
-                    case .modified: return a.modified > b.modified
+                    case .modified: return a.date > b.date
                     }
                 }
             }

@@ -35,17 +35,16 @@ enum MainMenu {
         let option: NSEvent.ModifierFlags = [.command, .option]
         let control: NSEvent.ModifierFlags = [.command, .control]
 
-        main.addItem(submenu("Writer", [
-            item("About Writer", #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
-            item("Check for Updates…", #selector(AppDelegate.checkForUpdates(_:))),
+        main.addItem(submenu("BearWriter", [
+            item("About BearWriter", #selector(NSApplication.orderFrontStandardAboutPanel(_:))),
             separator,
             item("Settings…", #selector(AppDelegate.showSettings(_:)), ","),
             separator,
-            item("Hide Writer", #selector(NSApplication.hide(_:)), "h"),
+            item("Hide BearWriter", #selector(NSApplication.hide(_:)), "h"),
             item("Hide Others", #selector(NSApplication.hideOtherApplications(_:)), "h", option),
             item("Show All", #selector(NSApplication.unhideAllApplications(_:))),
             separator,
-            item("Quit Writer", #selector(NSApplication.terminate(_:)), "q"),
+            item("Quit BearWriter", #selector(NSApplication.terminate(_:)), "q"),
         ]))
 
         main.addItem(submenu("File", [
@@ -76,6 +75,18 @@ enum MainMenu {
             ]),
             separator,
             item("Print…", #selector(WindowController.printDocument(_:)), "p"),
+        ]))
+
+        main.addItem(submenu("Blog", [
+            item("Sync Blogs", #selector(WindowController.syncBlog(_:)), "s", shift),
+            separator,
+            item("Publish", #selector(WindowController.publishPost(_:)), "p", shift),
+            item("Save to Blog as Draft", #selector(WindowController.saveDraft(_:)), "s", option),
+            item("Open in Browser", #selector(WindowController.openPostInBrowser(_:))),
+            item("Delete from Blog…", #selector(WindowController.deletePost(_:))),
+            separator,
+            item("Add Blog…", #selector(WindowController.addBlog(_:))),
+            item("Remove Blog…", #selector(WindowController.removeBlog(_:))),
         ]))
 
         main.addItem(submenu("Edit", [
@@ -189,7 +200,11 @@ enum MainMenu {
                 item("Full", #selector(AppDelegate.setPreviewLayout(_:)), value: "full"),
             ]),
             item("Show Formatting Bar", #selector(AppDelegate.toggleFormatBar(_:))),
-            submenu("Sort Files By", LibrarySort.allCases.map { item($0.title, #selector(AppDelegate.setSort(_:)), value: $0.rawValue) }),
+            submenu("Sort Files By", LibrarySort.allCases.map { item($0.title, #selector(AppDelegate.setSort(_:)), value: $0.rawValue) } + [
+                separator,
+                item("Ascending", #selector(AppDelegate.setSortOrder(_:)), value: "ascending"),
+                item("Descending", #selector(AppDelegate.setSortOrder(_:)), value: "descending"),
+            ]),
             separator,
             submenu("Font", [("Mono", "mono"), ("Duo", "duo"), ("Quattro", "quattro")].map {
                 item($0.0, #selector(AppDelegate.chooseFont(_:)), value: $0.1)

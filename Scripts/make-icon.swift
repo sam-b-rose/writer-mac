@@ -17,14 +17,7 @@ func render(_ pixels: Int) -> Data {
     NSColor(white: 0, alpha: 0.12).setStroke()
     path.lineWidth = max(size / 512, 0.5)
     path.stroke()
-    func unit(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) -> NSRect {
-        NSRect(x: tile.minX + x * tile.width / 100, y: tile.maxY - (y + h) * tile.height / 100, width: w * tile.width / 100, height: h * tile.height / 100)
-    }
-    NSColor(white: 0.1, alpha: 1).setFill()
-    NSBezierPath(ovalIn: unit(27, 58, 22, 22)).fill()
-    NSColor(srgbRed: 0, green: 0.667, blue: 1, alpha: 1).setFill()
-    let caret = unit(59, 20, 14, 60)
-    NSBezierPath(roundedRect: caret, xRadius: caret.width / 2, yRadius: caret.width / 2).fill()
+    NSImage(contentsOfFile: "Resources/Writer.icon/Assets/face.svg")!.draw(in: tile)
     NSGraphicsContext.restoreGraphicsState()
     return bitmap.representation(using: .png, properties: [:])!
 }

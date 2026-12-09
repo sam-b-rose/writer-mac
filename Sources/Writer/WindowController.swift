@@ -298,7 +298,7 @@ final class WindowController: NSWindowController, NSWindowDelegate, NSToolbarDel
             applyLayout(animated: true)
             refreshPreview(force: true)
         case "template", "hardBreaks", "smartPunctuation": refreshPreview()
-        case "sort", "sortReversed", "showHashtags", "libraryPath", "libraryFolders": library.reload()
+        case "sort", "sortAscending", "showHashtags", "libraryPath", "libraryFolders": library.reload()
         default: break
         }
     }
@@ -400,7 +400,11 @@ final class WindowController: NSWindowController, NSWindowDelegate, NSToolbarDel
     func windowDidResignKey(_ notification: Notification) { saveIfNeeded() }
 
     @objc func newDocument(_ sender: Any?) {
-        if let url = library.createFile() { open(url) }
+        let blog = Blogs.containing(library.targetFolder) ?? Settings.shared.blogs.first
+        let drafts = (blog.map(Blogs.folder) ?? Settings.shared.libraryURL).appendingPathComponent(BearStatus.draft.folder)
+        guard let url = library.createFile(in: drafts, contents: "title: \n___\n\n") else { return }
+        open(url)
+        editor.textView.setSelectedRange(NSRange(location: 7, length: 0))
     }
 
     @objc func newFolder(_ sender: Any?) { library.createFolder() }

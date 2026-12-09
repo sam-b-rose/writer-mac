@@ -147,6 +147,8 @@ check(outlined.map { "\($0.level) \($0.title) \($0.location)" } == ["1 Title 0",
 
 let combinedRoot = LibraryIndex().scan([URL(fileURLWithPath: "/var/empty"), URL(fileURLWithPath: "/var/empty/missing")], sort: .name)
 check(combinedRoot.children.count == 2 && combinedRoot.children.allSatisfy(\.isFolder), "scan several roots")
+try await checkBear()
+
 if failures > 0 { print(html) }
 print(failures == 0 ? "all core checks passed" : "\(failures) failed")
 exit(failures == 0 ? 0 : 1)

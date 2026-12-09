@@ -1,5 +1,4 @@
 import AppKit
-import Sparkle
 import UniformTypeIdentifiers
 import WriterCore
 
@@ -7,12 +6,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
     var controllers: [WindowController] = []
     private var pendingURLs: [URL] = []
     private var launched = false
-    private lazy var updater: SPUStandardUpdaterController? = {
-        guard argument("--snapshot") == nil,
-              let key = Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") as? String, !key.isEmpty else { return nil }
-        return SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
-    }()
-
     var activeController: WindowController? {
         (NSApp.keyWindow?.windowController ?? NSApp.mainWindow?.windowController) as? WindowController ?? controllers.last
     }
@@ -25,14 +18,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let snapshot = argument("--snapshot")
-        if snapshot != nil, let store = UserDefaults(suiteName: "local.writer.mac.snapshot") {
-            store.removePersistentDomain(forName: "local.writer.mac.snapshot")
+        if snapshot != nil, let store = UserDefaults(suiteName: "local.bearwriter.mac.snapshot") {
+            store.removePersistentDomain(forName: "local.bearwriter.mac.snapshot")
             Settings.shared.store = store
         }
         if let library = argument("--library") { Settings.shared.store.set(library, forKey: "libraryPath") }
+        Blogs.migrateSingleBlog()
         Theme.registerFonts()
         Theme.applyAppearance()
-        _ = updater
         NSApp.mainMenu = MainMenu.build(delegate: self)
         NotificationCenter.default.addObserver(self, selector: #selector(settingsChanged(_:)), name: Settings.changed, object: nil)
 
@@ -149,8 +142,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         activeController?.open(url)
     }
 
-    @objc func checkForUpdates(_ sender: Any?) { updater?.checkForUpdates(sender) }
-
     @objc func showSettings(_ sender: Any?) { SettingsWindowController.shared.showWindow(nil) }
 
     @objc func showShortcuts(_ sender: Any?) { ShortcutsPanel.shared.toggle(over: activeController?.window) }
@@ -220,6 +211,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         if let order = (sender.representedObject as? String).flatMap(LibrarySort.init(rawValue:)) { Settings.shared.sort = order }
     }
 
+    @objc func setSortOrder(_ sender: NSMenuItem) {
+        Settings.shared.sortAscending = sender.representedObject as? String == "ascending"
+    }
+
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         for name in Settings.builtInTemplates {
@@ -258,7 +253,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation, 
         case #selector(chooseAppearance(_:)): on = settings.appearance == value
         case #selector(setTemplate(_:)): on = settings.template == value
         case #selector(setSort(_:)): on = settings.sort.rawValue == value
-        case #selector(checkForUpdates(_:)): return updater?.updater.canCheckForUpdates ?? false
+        case #selector(setSortOrder(_:)): on = settings.sortAscending == (value == "ascending")
         default: break
         }
         if let on { menuItem.state = on ? .on : .off }
