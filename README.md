@@ -33,7 +33,7 @@ Or build it yourself (needs the Xcode Command Line Tools).
 
 The first launch creates `~/Documents/Writer` with a welcome document. Pick another folder with File ▸ Choose Library Folder.
 
-## Tour
+## Features
 
 ### Focus Mode (⌘D)
 
