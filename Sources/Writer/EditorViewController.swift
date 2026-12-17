@@ -134,6 +134,7 @@ final class EditorViewController: NSViewController, NSTextStorageDelegate, NSTex
 
         scrollView.documentView = textView
         scrollView.hasVerticalScroller = true
+        scrollView.hideScroller()
         scrollView.drawsBackground = true
         scrollView.backgroundColor = Theme.background
         scrollView.automaticallyAdjustsContentInsets = false

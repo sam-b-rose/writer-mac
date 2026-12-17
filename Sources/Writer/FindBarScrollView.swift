@@ -3,6 +3,36 @@ import AppKit
 final class FindBarScrollView: NSScrollView {
     private let findBarMargin: CGFloat = 8
     private var restingTopInset: CGFloat = 0
+    private let scrollerRevealDistance: CGFloat = 40
+
+    override var scrollerStyle: NSScroller.Style {
+        get { .overlay }
+        set { super.scrollerStyle = .overlay }
+    }
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        scrollerStyle = .overlay
+        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseMoved, .activeInKeyWindow, .inVisibleRect], owner: self))
+        NotificationCenter.default.addObserver(self, selector: #selector(revealScroller), name: NSScrollView.didLiveScrollNotification, object: self)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    func hideScroller() {
+        verticalScroller?.alphaValue = 0
+    }
+
+    @objc private func revealScroller() {
+        verticalScroller?.alphaValue = 1
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        guard convert(event.locationInWindow, from: nil).x >= bounds.maxX - scrollerRevealDistance else { return }
+        revealScroller()
+        flashScrollers()
+    }
 
     override func tile() {
         super.tile()

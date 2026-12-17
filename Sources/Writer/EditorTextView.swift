@@ -18,6 +18,11 @@ final class EditorTextView: NSTextView {
 
     var content: NSString { string as NSString }
 
+    override func keyDown(with event: NSEvent) {
+        (enclosingScrollView as? FindBarScrollView)?.hideScroller()
+        super.keyDown(with: event)
+    }
+
     func edit(_ range: NSRange, _ replacement: String, select: NSRange? = nil) {
         guard shouldChangeText(in: range, replacementString: replacement) else { return }
         textStorage?.replaceCharacters(in: range, with: replacement)
